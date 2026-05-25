@@ -1,0 +1,158 @@
+<div class="dashboard-page">
+
+  <!-- ===== Main Content ===== -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-wrapper">
+          <div class="logo-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="page-title">User Directory</h1>
+            <span class="page-sub">Revenue Intelligence Platform — Coaching &amp; Enablement</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip">
+          <div class="user-avatar">A</div>
+          <span>Admin</span>
+        </div>
+        <button class="logout-btn" (click)="logout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Users Table Section -->
+    <div class="table-card">
+
+      <!-- Table Header -->
+      <div class="table-header">
+        <div>
+          <h2 class="table-title">All Users</h2>
+          <p class="table-sub">Fetched from JSONPlaceholder API via Observable</p>
+        </div>
+        <!-- Search -->
+        <div class="search-wrapper" [class.has-value]="searchTerm">
+          <span class="search-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </span>
+          <input
+            type="text"
+            class="search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="onSearch()"
+            placeholder="Search by username or ID..."
+          />
+          <button class="search-clear" *ngIf="searchTerm" (click)="clearSearch()" aria-label="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="state-container" *ngIf="isLoading">
+        <div class="skeleton-rows">
+          <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]"></div>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div class="state-container empty-state" *ngIf="hasError && !isLoading">
+        <div class="empty-icon error-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <h3>Could not load users</h3>
+        <p>{{ errorMessage }}</p>
+        <button class="btn-retry" (click)="retry()">Try Again</button>
+      </div>
+
+      <!-- Empty Search State -->
+      <div class="state-container empty-state" *ngIf="!isLoading && !hasError && filteredUsers.length === 0">
+        <div class="empty-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </div>
+        <h3>No results found</h3>
+        <p>No users match "<strong>{{ searchTerm }}</strong>". Try searching by username or numeric ID.</p>
+        <button class="btn-retry" (click)="clearSearch()">Clear Search</button>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrapper" *ngIf="!isLoading && !hasError && filteredUsers.length > 0">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th class="col-id">#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>City</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of filteredUsers; trackBy: trackById" class="user-row">
+              <td class="col-id">
+                <span class="id-badge">{{ user.id }}</span>
+              </td>
+              <td>
+                <div class="user-cell">
+                  <div class="avatar" [style.background]="'hsl(' + (user.id * 37) + ', 60%, 88%)'">
+                    <span [style.color]="'hsl(' + (user.id * 37) + ', 50%, 35%)'">
+                      {{ user.name.charAt(0) }}
+                    </span>
+                  </div>
+                  <div>
+                    <div class="user-name">{{ user.name }}</div>
+                    <div class="user-username">&#64;{{ user.username }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <a class="email-link" [href]="'mailto:' + user.email">{{ user.email }}</a>
+              </td>
+              <td class="phone-cell">{{ user.phone }}</td>
+              <td>
+                <span class="city-badge">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  {{ user.address.city }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table Footer -->
+      <div class="table-footer" *ngIf="!isLoading && !hasError && filteredUsers.length > 0">
+        <span>Showing <strong>{{ filteredUsers.length }}</strong> of <strong>{{ users.length }}</strong> users</span>
+        <span class="footer-hint" *ngIf="searchTerm">Filtered by: "{{ searchTerm }}"</span>
+      </div>
+
+    </div>
+  </main>
+</div>

@@ -1,0 +1,15 @@
+# Dependency directories
+node_modules/
+
+# Angular cache and build outputs
+.angular/
+dist/
+
+# IDE files
+.vscode/
+.idea/
+
+# Local environment/secrets
+.env
+.env.*
+secrets.json
